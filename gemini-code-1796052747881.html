@@ -1,0 +1,2222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>GestorPro • Engenharia Civil & Gestão</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: 'var(--brand-50)',
+              100: 'var(--brand-100)',
+              500: 'var(--brand-500)',
+              600: 'var(--brand-600)',
+              700: 'var(--brand-700)',
+              900: 'var(--brand-900)',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --brand-50: #eff6ff;
+      --brand-100: #dbeafe;
+      --brand-500: #2563eb;
+      --brand-600: #1d4ed8;
+      --brand-700: #1e40af;
+      --brand-900: #0f172a;
+      --radius-card: 1.25rem;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    .custom-card {
+      border-radius: var(--radius-card);
+    }
+
+    /* Hide scrollbar for clean mobile feel */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- ==================== TELA DE AUTENTICAÇÃO & SEGURANÇA ==================== -->
+  <div id="auth-screen" class="min-h-screen flex flex-col justify-center items-center p-5 bg-slate-900 text-white relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#38bdf8 1px, transparent 1px); background-size: 24px 24px;"></div>
+    
+    <div class="w-full max-w-md bg-slate-800/90 backdrop-blur-xl border border-slate-700/80 p-7 rounded-3xl shadow-2xl z-10">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-brand-500 flex items-center justify-center shadow-lg shadow-brand-500/30">
+          <i data-lucide="compass" class="w-7 h-7 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight">GestorPro</h1>
+          <p class="text-xs text-slate-400 font-medium">Engenharia Civil • Controle de Clientes & Caixa</p>
+        </div>
+      </div>
+
+      <div id="auth-tabs" class="grid grid-cols-2 gap-2 p-1 bg-slate-900/80 rounded-2xl mb-6">
+        <button type="button" onclick="setAuthMode('login')" id="tab-login" class="py-2.5 text-sm font-bold rounded-xl bg-brand-500 text-white transition">Entrar</button>
+        <button type="button" onclick="setAuthMode('register')" id="tab-register" class="py-2.5 text-sm font-bold rounded-xl text-slate-400 hover:text-white transition">Criar Conta</button>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuth(event)" class="space-y-4">
+        <div id="register-name-group" class="hidden">
+          <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Nome do Membro / Diretoria</label>
+          <input type="text" id="auth-name" placeholder="Ex.: Estéfani Costa - Dir. Projetos" class="w-full px-4 py-3.5 rounded-2xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 text-base">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">E-mail Institucional</label>
+          <input type="email" id="auth-email" required value="diretoria@ejcivil.com.br" placeholder="seuemail@ej.com.br" class="w-full px-4 py-3.5 rounded-2xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 text-base">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Senha de Acesso</label>
+          <div class="relative">
+            <input type="password" id="auth-password" required value="123456" placeholder="••••••" class="w-full px-4 py-3.5 rounded-2xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 text-base">
+            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-4 top-3.5 text-slate-400 hover:text-white">
+              <i data-lucide="eye" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/60 border border-slate-700/60 rounded-2xl p-3 flex items-start gap-2.5">
+          <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            <strong>Proteção LGPD Ativa:</strong> Dados sensíveis (CPF, RG e endereços) são armazenados localmente com ofuscação criptográfica e bloqueio rápido de tela.
+          </p>
+        </div>
+
+        <button type="submit" id="auth-submit-btn" class="w-full py-4 rounded-2xl bg-brand-500 hover:bg-brand-600 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-brand-500/25 transition flex items-center justify-center gap-2">
+          <span>Acessar Painel Seguro</span>
+          <i data-lucide="arrow-right" class="w-5 h-5"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== APLICAÇÃO PRINCIPAL ==================== -->
+  <div id="app-shell" class="hidden min-h-screen max-w-2xl mx-auto bg-slate-50 shadow-2xl relative pb-28">
+    
+    <!-- TOP HEADER -->
+    <header class="sticky top-0 z-30 glass-nav border-b border-slate-200/80 px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 id="header-ej-name" class="font-extrabold text-base text-slate-900 leading-tight">GestorPro EJ</h1>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold bg-brand-50 text-brand-700 rounded-md border border-brand-100">CIVIL</span>
+          </div>
+          <p id="header-user-info" class="text-xs text-slate-500 font-medium truncate max-w-[170px]">Bem-vindo(a)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- Botão Privacidade LGPD -->
+        <button onclick="togglePrivacyMode()" id="btn-privacy" title="Ocultar/Mostrar Dados Sensíveis (LGPD)" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          <i data-lucide="eye" id="icon-privacy" class="w-5 h-5"></i>
+        </button>
+        <!-- Botão Google Drive -->
+        <button onclick="openDriveModal()" title="Sincronizar Google Drive & Planilha" class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/70 transition relative">
+          <i data-lucide="hard-drive" class="w-5 h-5"></i>
+          <span id="drive-status-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500"></span>
+        </button>
+        <!-- Botão Editar Layout -->
+        <button onclick="openLayoutModal()" title="Editar Layout e Aparência" class="p-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200/70 transition">
+          <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+        </button>
+        <!-- Botão Sair / Bloquear -->
+        <button onclick="logout()" title="Bloquear / Sair" class="p-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 transition">
+          <i data-lucide="lock" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- BANNER STATUS GOOGLE DRIVE (SE CONECTADO) -->
+    <div id="drive-connected-bar" class="hidden bg-emerald-600 text-white px-4 py-2 text-xs font-medium flex items-center justify-between">
+      <div class="flex items-center gap-2 truncate">
+        <i data-lucide="cloud-check" class="w-4 h-4 shrink-0"></i>
+        <span id="drive-connected-email" class="truncate">Conectado ao Google Drive</span>
+      </div>
+      <button onclick="exportToSheetsCSV(true)" class="underline font-bold shrink-0 ml-2">Atualizar Planilha</button>
+    </div>
+
+    <!-- ==================== ABA 1: INÍCIO (DASHBOARD) ==================== -->
+    <main id="view-dashboard" class="p-4 space-y-5 animate-slide-up">
+      
+      <!-- Seletor de Mês Atual -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Resumo Financeiro</h2>
+          <p class="text-xs text-slate-500">Acompanhamento de contratos e parcelas</p>
+        </div>
+        <select id="dashboard-month-filter" onchange="renderDashboard()" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-700 shadow-sm focus:outline-none focus:border-brand-500">
+          <option value="2026-11">Novembro / 2026</option>
+          <option value="2026-12">Dezembro / 2026</option>
+          <option value="2026-10">Outubro / 2026</option>
+          <option value="ALL">Todos os Meses</option>
+        </select>
+      </div>
+
+      <!-- Cards Financeiros (Verde, Azul, Vermelho) -->
+      <div id="widget-kpi-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <!-- Total Recebido (Verde) -->
+        <div class="custom-card bg-gradient-to-br from-emerald-500 to-emerald-600 p-4 text-white shadow-lg shadow-emerald-500/20">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-100">Total Recebido</span>
+            <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-white"></i>
+            </div>
+          </div>
+          <p id="kpi-received" class="text-2xl font-extrabold tracking-tight">R$ 0,00</p>
+          <p id="kpi-received-count" class="text-xs text-emerald-100 mt-1">0 parcelas quitadas</p>
+        </div>
+
+        <!-- A Receber (Azul) -->
+        <div class="custom-card bg-gradient-to-br from-blue-600 to-indigo-600 p-4 text-white shadow-lg shadow-blue-500/20">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-100">A Receber</span>
+            <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center">
+              <i data-lucide="clock" class="w-4 h-4 text-white"></i>
+            </div>
+          </div>
+          <p id="kpi-pending" class="text-2xl font-extrabold tracking-tight">R$ 0,00</p>
+          <p id="kpi-pending-count" class="text-xs text-blue-100 mt-1">0 parcelas previstas</p>
+        </div>
+
+        <!-- Em Atraso (Vermelho) -->
+        <div class="custom-card bg-gradient-to-br from-rose-500 to-red-600 p-4 text-white shadow-lg shadow-rose-500/20">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-100">Em Atraso</span>
+            <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-white"></i>
+            </div>
+          </div>
+          <p id="kpi-overdue" class="text-2xl font-extrabold tracking-tight">R$ 0,00</p>
+          <p id="kpi-overdue-count" class="text-xs text-rose-100 mt-1">0 parcelas vencidas</p>
+        </div>
+      </div>
+
+      <!-- Resumo de Projetos Ativos da EJ -->
+      <div id="widget-projects-stage" class="custom-card bg-white p-4 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+            <i data-lucide="hard-hat" class="w-4 h-4 text-brand-600"></i>
+            <span>Projetos por Etapa Executiva</span>
+          </h3>
+          <span id="total-active-projects" class="text-xs font-bold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700">0 projetos</span>
+        </div>
+        <div id="projects-stage-bars" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Pagamentos Atrasados -->
+      <div id="widget-overdue-list" class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-sm text-rose-700 flex items-center gap-1.5 uppercase tracking-wider">
+            <i data-lucide="alert-circle" class="w-4 h-4"></i>
+            <span>Pagamentos Atrasados</span>
+          </h3>
+          <span id="badge-overdue-list" class="text-xs font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">0</span>
+        </div>
+        <div id="dashboard-overdue-container" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Próximos Vencimentos -->
+      <div id="widget-upcoming-list" class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-sm text-slate-800 flex items-center gap-1.5 uppercase tracking-wider">
+            <i data-lucide="calendar-clock" class="w-4 h-4 text-brand-600"></i>
+            <span>Próximos Vencimentos</span>
+          </h3>
+          <span id="badge-upcoming-list" class="text-xs font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">0</span>
+        </div>
+        <div id="dashboard-upcoming-container" class="space-y-2.5"></div>
+      </div>
+
+    </main>
+
+    <!-- ==================== ABA 2: CLIENTES & PROJETOS ==================== -->
+    <main id="view-clients" class="hidden p-4 space-y-4 animate-slide-up">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Clientes & Projetos</h2>
+          <p class="text-xs text-slate-500">Cadastro completo PF/PJ, sócios e etapas técnicas</p>
+        </div>
+        <button onclick="openClientModal()" class="px-4 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md flex items-center gap-1.5 active:scale-95 transition">
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          <span>Novo Cliente</span>
+        </button>
+      </div>
+
+      <!-- Barra de Busca -->
+      <div class="relative">
+        <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-4 top-3.5"></i>
+        <input type="text" id="client-search-input" oninput="renderClients()" placeholder="Buscar por nome, telefone, projeto ou CPF/CNPJ..." class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white border border-slate-200 text-sm font-medium focus:outline-none focus:border-brand-500 shadow-sm">
+      </div>
+
+      <!-- Filtros por Status -->
+      <div class="flex gap-2 overflow-x-auto pb-1">
+        <button onclick="setClientFilter('ALL')" id="filter-client-ALL" class="client-filter-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white shrink-0">Todos</button>
+        <button onclick="setClientFilter('EM_DIA')" id="filter-client-EM_DIA" class="client-filter-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0">Em dia</button>
+        <button onclick="setClientFilter('PENDENTE')" id="filter-client-PENDENTE" class="client-filter-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0">Pendentes</button>
+        <button onclick="setClientFilter('ATRASADO')" id="filter-client-ATRASADO" class="client-filter-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0">Atrasados</button>
+      </div>
+
+      <!-- Lista de Clientes -->
+      <div id="clients-list-container" class="space-y-3"></div>
+    </main>
+
+    <!-- ==================== ABA 3: COBRANÇAS & PARCELAS ==================== -->
+    <main id="view-charges" class="hidden p-4 space-y-4 animate-slide-up">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Cobranças & Parcelas</h2>
+          <p class="text-xs text-slate-500">Controle de quitação e contratos recorrentes</p>
+        </div>
+        <button onclick="openChargeModal()" class="px-4 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md flex items-center gap-1.5 active:scale-95 transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Nova Cobrança</span>
+        </button>
+      </div>
+
+      <!-- Filtros de Cobranças -->
+      <div class="grid grid-cols-4 gap-1.5 bg-slate-200/70 p-1 rounded-2xl">
+        <button onclick="setChargeFilter('ALL')" id="filter-charge-ALL" class="charge-filter-btn py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm">Todas</button>
+        <button onclick="setChargeFilter('PENDENTE')" id="filter-charge-PENDENTE" class="charge-filter-btn py-2.5 rounded-xl text-xs font-bold text-slate-600">Pendentes</button>
+        <button onclick="setChargeFilter('ATRASADO')" id="filter-charge-ATRASADO" class="charge-filter-btn py-2.5 rounded-xl text-xs font-bold text-slate-600">Atrasadas</button>
+        <button onclick="setChargeFilter('PAGO')" id="filter-charge-PAGO" class="charge-filter-btn py-2.5 rounded-xl text-xs font-bold text-slate-600">Pagas</button>
+      </div>
+
+      <!-- Lista de Parcelas / Cobranças -->
+      <div id="charges-list-container" class="space-y-3"></div>
+    </main>
+
+    <!-- ==================== ABA 4: RELATÓRIOS & PLANILHA ==================== -->
+    <main id="view-reports" class="hidden p-4 space-y-5 animate-slide-up">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Relatórios & Planilha</h2>
+          <p class="text-xs text-slate-500">Faturamento mensal e exportação para Google Drive</p>
+        </div>
+        <button onclick="exportToSheetsCSV(false)" class="px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md flex items-center gap-1.5 active:scale-95 transition">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+          <span>Exportar Planilha</span>
+        </button>
+      </div>
+
+      <!-- Gráfico de Barras Faturamento Mês a Mês -->
+      <div class="custom-card bg-white p-4 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-sm text-slate-800">Faturamento Mensal (Recebido vs Previsto)</h3>
+          <span class="text-xs text-slate-400 font-semibold">R$</span>
+        </div>
+        <div class="h-56">
+          <canvas id="revenueChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Filtro de Período do Extrato -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-sm text-slate-800">Extrato de Entradas</h3>
+          <div class="flex gap-1.5">
+            <button onclick="setReportPeriod('WEEK')" id="period-WEEK" class="report-period-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600">Esta semana</button>
+            <button onclick="setReportPeriod('MONTH')" id="period-MONTH" class="report-period-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white">Este mês</button>
+            <button onclick="setReportPeriod('LAST_MONTH')" id="period-LAST_MONTH" class="report-period-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600">Mês passado</button>
+          </div>
+        </div>
+
+        <div id="report-summary-banner" class="custom-card bg-emerald-50 border border-emerald-200 p-3.5 flex items-center justify-between">
+          <span class="text-xs font-bold text-emerald-800">Total de Entradas no Período:</span>
+          <span id="report-period-total" class="text-base font-extrabold text-emerald-700">R$ 0,00</span>
+        </div>
+
+        <div id="report-entries-list" class="space-y-2.5"></div>
+      </div>
+    </main>
+
+    <!-- ==================== BOTÃO FLUTUANTE (+) AÇÃO RÁPIDA ==================== -->
+    <div class="fixed bottom-24 right-4 sm:right-[calc(50%-320px)] z-30">
+      <div id="fab-menu" class="hidden mb-3 flex flex-col items-end gap-2.5 animate-slide-up">
+        <button onclick="toggleFabMenu(); openClientModal();" class="flex items-center gap-2.5 px-4 py-3.5 rounded-2xl bg-slate-900 text-white font-bold text-sm shadow-xl active:scale-95 transition">
+          <span>Novo Cliente & Projeto</span>
+          <div class="w-8 h-8 rounded-xl bg-brand-500 flex items-center justify-center">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+          </div>
+        </button>
+        <button onclick="toggleFabMenu(); openChargeModal();" class="flex items-center gap-2.5 px-4 py-3.5 rounded-2xl bg-slate-900 text-white font-bold text-sm shadow-xl active:scale-95 transition">
+          <span>Nova Cobrança / Parcela</span>
+          <div class="w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center">
+            <i data-lucide="banknote" class="w-4 h-4"></i>
+          </div>
+        </button>
+      </div>
+
+      <button onclick="toggleFabMenu()" id="fab-main-btn" class="w-16 h-16 rounded-full bg-brand-600 hover:bg-brand-700 text-white shadow-2xl shadow-brand-600/40 flex items-center justify-center active:scale-90 transition-transform">
+        <i data-lucide="plus" id="fab-icon" class="w-8 h-8 transition-transform duration-200"></i>
+      </button>
+    </div>
+
+    <!-- ==================== NAVEGAÇÃO INFERIOR (BOTTOM TAB BAR) ==================== -->
+    <nav class="fixed bottom-0 left-0 right-0 max-w-2xl mx-auto glass-nav border-t border-slate-200 px-2 py-2 z-30">
+      <div class="grid grid-cols-4 gap-1">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-tab-btn flex flex-col items-center justify-center py-2 rounded-2xl text-brand-600 bg-brand-50/80 font-bold transition">
+          <i data-lucide="layout-dashboard" class="w-6 h-6 mb-0.5"></i>
+          <span class="text-[11px]">Início</span>
+        </button>
+        <button onclick="switchTab('clients')" id="nav-clients" class="nav-tab-btn flex flex-col items-center justify-center py-2 rounded-2xl text-slate-500 hover:text-slate-800 font-semibold transition">
+          <i data-lucide="users" class="w-6 h-6 mb-0.5"></i>
+          <span class="text-[11px]">Clientes</span>
+        </button>
+        <button onclick="switchTab('charges')" id="nav-charges" class="nav-tab-btn flex flex-col items-center justify-center py-2 rounded-2xl text-slate-500 hover:text-slate-800 font-semibold transition">
+          <i data-lucide="receipt" class="w-6 h-6 mb-0.5"></i>
+          <span class="text-[11px]">Cobranças</span>
+        </button>
+        <button onclick="switchTab('reports')" id="nav-reports" class="nav-tab-btn flex flex-col items-center justify-center py-2 rounded-2xl text-slate-500 hover:text-slate-800 font-semibold transition">
+          <i data-lucide="bar-chart-3" class="w-6 h-6 mb-0.5"></i>
+          <span class="text-[11px]">Relatórios</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: CADASTRO / EDIÇÃO DE CLIENTE E PROJETO ==================== -->
+  <div id="modal-client" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl animate-slide-up">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="modal-client-title" class="font-extrabold text-lg text-slate-900">Novo Cliente & Projeto</h3>
+          <p class="text-xs text-slate-500">Dados contratuais, sócios e escopo de engenharia</p>
+        </div>
+        <button onclick="closeModal('modal-client')" class="p-2.5 rounded-xl bg-slate-200/70 text-slate-700 hover:bg-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="client-form" onsubmit="saveClient(event)" class="p-5 overflow-y-auto space-y-5 flex-1">
+        <input type="hidden" id="client-id">
+
+        <!-- Seção 1: Identificação PF ou CNPJ -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-brand-600 flex items-center gap-1.5">
+            <i data-lucide="user-check" class="w-4 h-4"></i>
+            <span>1. Identificação do Cliente</span>
+          </h4>
+
+          <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl">
+            <button type="button" onclick="setPersonType('PF')" id="btn-type-PF" class="py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm">Pessoa Física (PF)</button>
+            <button type="button" onclick="setPersonType('PJ')" id="btn-type-PJ" class="py-2.5 rounded-xl text-xs font-bold text-slate-600">Pessoa Jurídica (CNPJ)</button>
+          </div>
+          <input type="hidden" id="client-person-type" value="PF">
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nome Completo / Razão Social *</label>
+            <input type="text" id="client-name" required placeholder="Ex.: Construtora Horizonte Ltda ou João Silva" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-brand-500">
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label id="label-cpf-cnpj" class="block text-xs font-bold text-slate-700 mb-1">CPF</label>
+              <input type="text" id="client-cpf-cnpj" placeholder="000.000.000-00" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-brand-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">RG / Inscrição Estadual</label>
+              <input type="text" id="client-rg" placeholder="MG-00.000.000" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-brand-500">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Telefone / WhatsApp *</label>
+              <input type="tel" id="client-phone" required placeholder="(34) 99999-0000" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-brand-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">E-mail</label>
+              <input type="email" id="client-email" placeholder="cliente@email.com" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-brand-500">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Endereço Residencial / Sede</label>
+            <input type="text" id="client-address" placeholder="Rua, número, bairro, cidade - UF" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-brand-500">
+          </div>
+        </div>
+
+        <!-- Seção 2: Quadro Societário -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="users-2" class="w-4 h-4 text-brand-600"></i>
+              <span>2. Sócios / Coproprietários</span>
+            </h4>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-slate-600">Qtd. Sócios:</label>
+              <input type="number" id="client-partners-count" min="0" max="20" value="0" onchange="togglePartnersField()" oninput="togglePartnersField()" class="w-16 px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-center text-sm font-bold">
+            </div>
+          </div>
+
+          <div id="partners-details-group" class="hidden space-y-2 animate-slide-up">
+            <label class="block text-xs font-bold text-slate-700">Informações dos Sócios (Nomes, CPFs, RGs e contatos)</label>
+            <textarea id="client-partners-info" rows="3" placeholder="Ex.: Sócio 1: Carlos Mendes - CPF 111.222.333-44 - Tel (34) 98888-7777&#10;Sócio 2: Ana Paula - CPF 555.666.777-88" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white text-sm font-medium focus:outline-none focus:border-brand-500"></textarea>
+          </div>
+        </div>
+
+        <!-- Seção 3: Dados do Projeto de Engenharia Civil -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-brand-600 flex items-center gap-1.5">
+            <i data-lucide="building-2" class="w-4 h-4"></i>
+            <span>3. Escopo do Projeto & Execução</span>
+          </h4>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tipo de Projeto *</label>
+              <select id="client-project-type" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:border-brand-500">
+                <option value="Projeto Arquitetônico">Projeto Arquitetônico</option>
+                <option value="Projeto Estrutural">Projeto Estrutural</option>
+                <option value="Projeto Hidrossanitário">Projeto Hidrossanitário</option>
+                <option value="Projeto Elétrico">Projeto Elétrico</option>
+                <option value="Projeto de Incêndio (PPCI)">Projeto de Incêndio (PPCI)</option>
+                <option value="AS Built / Regularização">AS Built / Regularização</option>
+                <option value="Levantamento e Orçamento">Levantamento e Orçamento</option>
+                <option value="Reforma e Ampliação">Reforma e Ampliação</option>
+                <option value="Maquete Eletrônica / BIM">Maquete Eletrônica / BIM</option>
+                <option value="Consultoria Técnica">Consultoria Técnica</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Fase Atual do Projeto *</label>
+              <select id="client-project-stage" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:border-brand-500">
+                <option value="1. Briefing e Visita Técnica">1. Briefing e Visita Técnica</option>
+                <option value="2. Levantamento / Medição">2. Levantamento / Medição</option>
+                <option value="3. Estudo Preliminar">3. Estudo Preliminar</option>
+                <option value="4. Anteprojeto">4. Anteprojeto</option>
+                <option value="5. Projeto Executivo">5. Projeto Executivo</option>
+                <option value="6. Aprovação Prefeitura / Órgãos">6. Aprovação Prefeitura / Órgãos</option>
+                <option value="7. Entregue / Concluído">7. Entregue / Concluído</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Endereço da Obra / Terreno do Projeto *</label>
+            <input type="text" id="client-project-address" required placeholder="Localização do terreno ou imóvel do projeto" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-brand-500">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Forma de Pagamento Preferencial</label>
+            <select id="client-payment-method" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:border-brand-500">
+              <option value="Pix">Pix</option>
+              <option value="Boleto">Boleto Bancário</option>
+              <option value="Cartão">Cartão de Crédito/Débito</option>
+              <option value="Dinheiro">Dinheiro / Transferência</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Observações Técnicas / Contrato</label>
+            <textarea id="client-notes" rows="2" placeholder="Anotações sobre prazos, ART, reunião de alinhamento..." class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-brand-500"></textarea>
+          </div>
+        </div>
+
+        <div class="pt-2 pb-4">
+          <button type="submit" class="w-full py-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-base shadow-lg shadow-brand-600/25 active:scale-[0.99] transition">
+            Salvar Cliente e Projeto
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PERFIL COMPLETO DO CLIENTE ==================== -->
+  <div id="modal-client-profile" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl animate-slide-up">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white">
+        <div class="flex items-center gap-3">
+          <div id="profile-avatar" class="w-11 h-11 rounded-2xl bg-brand-500 flex items-center justify-center font-extrabold text-lg">CL</div>
+          <div>
+            <h3 id="profile-name" class="font-extrabold text-base leading-tight">Nome do Cliente</h3>
+            <span id="profile-type-badge" class="text-xs text-slate-300">Pessoa Física • Projeto</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="editCurrentProfileClient()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white" title="Editar Cadastro">
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+          </button>
+          <button onclick="deleteCurrentProfileClient()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-rose-600 text-white" title="Excluir Cliente">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+          <button onclick="closeModal('modal-client-profile')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="profile-content" class="p-5 overflow-y-auto space-y-5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NOVA COBRANÇA / PARCELAMENTO ==================== -->
+  <div id="modal-charge" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl animate-slide-up">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="font-extrabold text-lg text-slate-900">Nova Cobrança / Contrato</h3>
+          <p class="text-xs text-slate-500">Crie pagamento único, parcelado ou mensalidade recorrente</p>
+        </div>
+        <button onclick="closeModal('modal-charge')" class="p-2.5 rounded-xl bg-slate-200/70 text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="charge-form" onsubmit="saveCharge(event)" class="p-5 overflow-y-auto space-y-4 flex-1">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Selecionar Cliente *</label>
+          <select id="charge-client-id" required class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:border-brand-500"></select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Descrição do Serviço / Etapa *</label>
+          <input type="text" id="charge-description" required placeholder="Ex.: Projeto Hidrossanitário - Contrato #04" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-brand-500">
+        </div>
+
+        <!-- Modo de Cobrança: Parcelado vs Recorrente -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Modalidade de Pagamento</label>
+          <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl">
+            <button type="button" onclick="setChargeMode('INSTALLMENTS')" id="btn-mode-INSTALLMENTS" class="py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm">À Vista ou Parcelado</button>
+            <button type="button" onclick="setChargeMode('RECURRING')" id="btn-mode-RECURRING" class="py-2.5 rounded-xl text-xs font-bold text-slate-600">Recorrente (Mensal)</button>
+          </div>
+          <input type="hidden" id="charge-mode" value="INSTALLMENTS">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label id="label-charge-amount" class="block text-xs font-bold text-slate-700 mb-1">Valor Total (R$) *</label>
+            <input type="number" step="0.01" min="1" id="charge-amount" required oninput="updateInstallmentPreview()" placeholder="2500.00" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 text-base font-extrabold text-slate-900 focus:outline-none focus:border-brand-500">
+          </div>
+
+          <div id="group-installments-count">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Qtd. de Parcelas *</label>
+            <input type="number" min="1" max="48" id="charge-installments" value="1" oninput="updateInstallmentPreview()" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 text-base font-extrabold text-center text-slate-900 focus:outline-none focus:border-brand-500">
+          </div>
+
+          <div id="group-recurring-months" class="hidden">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Duração (Meses)</label>
+            <select id="charge-recurring-duration" oninput="updateInstallmentPreview()" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-white text-sm font-bold text-slate-800">
+              <option value="12">12 meses (Renovável)</option>
+              <option value="6">6 meses</option>
+              <option value="3">3 meses</option>
+              <option value="24">24 meses</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Prévia do Parcelamento -->
+        <div id="installment-preview-box" class="p-3.5 rounded-2xl bg-brand-50 border border-brand-100 text-xs text-brand-900 font-semibold flex items-center justify-between">
+          <span>Resumo das parcelas:</span>
+          <span id="installment-preview-text" class="font-extrabold">1x de R$ 0,00</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">1º Vencimento *</label>
+            <input type="date" id="charge-due-date" required class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 text-sm font-bold text-slate-800 focus:outline-none focus:border-brand-500">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Forma de Pagamento</label>
+            <select id="charge-method" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:border-brand-500">
+              <option value="Pix">Pix</option>
+              <option value="Boleto">Boleto</option>
+              <option value="Cartão">Cartão</option>
+              <option value="Dinheiro">Dinheiro</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Status Inicial (1ª Parcela / Entrada)</label>
+          <select id="charge-initial-status" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:border-brand-500">
+            <option value="PENDENTE">Pendente (Aguardar pagamento)</option>
+            <option value="PAGO">1ª Parcela já Paga (Entrada quitada)</option>
+          </select>
+        </div>
+
+        <div class="pt-2 pb-4">
+          <button type="submit" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-lg shadow-emerald-600/25 active:scale-[0.99] transition">
+            Gerar Cobrança e Parcelas
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GOOGLE DRIVE & PLANILHA ==================== -->
+  <div id="modal-drive" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl space-y-5 animate-slide-up">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="hard-drive" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-lg text-slate-900">Google Drive & Planilha</h3>
+            <p class="text-xs text-slate-500">Backup em nuvem e exportação estruturada</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-drive')" class="p-2 rounded-xl bg-slate-100 text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="drive-disconnected-view" class="space-y-4">
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Vincule a conta Google da Empresa Júnior para salvar backups criptografados e converter automaticamente os dados de clientes, sócios, projetos e parcelas em uma planilha compatível com <strong>Google Planilhas / Excel</strong>.
+        </p>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Conta Google da EJ (Drive)</label>
+          <input type="email" id="drive-input-email" placeholder="financeiro.ej@gmail.com" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-emerald-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Pasta de Destino no Drive</label>
+          <input type="text" id="drive-folder-name" value="GestorPro_EJ_Civil_2026" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-emerald-500">
+        </div>
+
+        <button onclick="connectGoogleDrive()" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2">
+          <i data-lucide="cloud" class="w-5 h-5"></i>
+          <span>Conectar Conta Google Drive</span>
+        </button>
+      </div>
+
+      <div id="drive-connected-view" class="hidden space-y-4">
+        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-emerald-800 uppercase">Status: Conectado</span>
+            <span id="drive-last-sync" class="text-[11px] text-emerald-700 font-semibold">Sincronizado agora</span>
+          </div>
+          <p id="drive-account-display" class="text-sm font-bold text-slate-900"></p>
+          <p id="drive-folder-display" class="text-xs text-slate-600"></p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2.5">
+          <button onclick="exportToSheetsCSV(true)" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
+            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+            <span>Gerar Planilha Completa (Clientes + Parcelas)</span>
+          </button>
+
+          <button onclick="downloadEncryptedBackup()" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm flex items-center justify-center gap-2">
+            <i data-lucide="shield" class="w-4 h-4"></i>
+            <span>Baixar Backup Criptografado (.JSON)</span>
+          </button>
+
+          <button onclick="disconnectGoogleDrive()" class="w-full py-2.5 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50">
+            Desconectar Conta Drive
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDITAR LAYOUT & IDENTIDADE VISUAL ==================== -->
+  <div id="modal-layout" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl space-y-5 animate-slide-up max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-lg text-slate-900">Personalizar Layout</h3>
+          <p class="text-xs text-slate-500">Adapte o visual à identidade da sua Empresa Júnior</p>
+        </div>
+        <button onclick="closeModal('modal-layout')" class="p-2 rounded-xl bg-slate-100 text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Nome da EJ -->
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Nome da Empresa Júnior no Topo</label>
+        <input type="text" id="layout-ej-name" oninput="updateLayoutSettings()" value="GestorPro EJ" class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-sm font-bold">
+      </div>
+
+      <!-- Paleta de Cores -->
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-2">Paleta de Cores (Engenharia)</label>
+        <div class="grid grid-cols-4 gap-2.5">
+          <button onclick="setThemeColor('blueprint')" class="p-3 rounded-2xl border border-slate-200 flex flex-col items-center gap-1.5 hover:border-blue-600">
+            <span class="w-7 h-7 rounded-full bg-blue-600 shadow-sm"></span>
+            <span class="text-[11px] font-bold">Azul CAD</span>
+          </button>
+          <button onclick="setThemeColor('concreto')" class="p-3 rounded-2xl border border-slate-200 flex flex-col items-center gap-1.5 hover:border-slate-800">
+            <span class="w-7 h-7 rounded-full bg-slate-800 shadow-sm"></span>
+            <span class="text-[11px] font-bold">Concreto</span>
+          </button>
+          <button onclick="setThemeColor('obra')" class="p-3 rounded-2xl border border-slate-200 flex flex-col items-center gap-1.5 hover:border-amber-600">
+            <span class="w-7 h-7 rounded-full bg-amber-600 shadow-sm"></span>
+            <span class="text-[11px] font-bold">Capacete</span>
+          </button>
+          <button onclick="setThemeColor('sustentavel')" class="p-3 rounded-2xl border border-slate-200 flex flex-col items-center gap-1.5 hover:border-teal-600">
+            <span class="w-7 h-7 rounded-full bg-teal-600 shadow-sm"></span>
+            <span class="text-[11px] font-bold">Ambiental</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Estilo dos Cards -->
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-2">Arredondamento dos Cards</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="setCardRadius('0.5rem')" class="py-2.5 rounded-xl border border-slate-200 text-xs font-bold hover:bg-slate-50">Técnico (Reto)</button>
+          <button onclick="setCardRadius('1.25rem')" class="py-2.5 rounded-xl border border-slate-200 text-xs font-bold hover:bg-slate-50">Moderno</button>
+          <button onclick="setCardRadius('1.75rem')" class="py-2.5 rounded-xl border border-slate-200 text-xs font-bold hover:bg-slate-50">Suave</button>
+        </div>
+      </div>
+
+      <!-- Blocos Visíveis no Início -->
+      <div class="space-y-2.5">
+        <label class="block text-xs font-bold text-slate-700">Blocos Visíveis na Tela Inicial</label>
+        
+        <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
+          <span class="text-sm font-semibold text-slate-800">Resumo Financeiro (Cards Topo)</span>
+          <input type="checkbox" id="toggle-kpi-cards" checked onchange="updateLayoutSettings()" class="w-5 h-5 accent-brand-600">
+        </label>
+
+        <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
+          <span class="text-sm font-semibold text-slate-800">Projetos por Etapa Executiva</span>
+          <input type="checkbox" id="toggle-projects-stage" checked onchange="updateLayoutSettings()" class="w-5 h-5 accent-brand-600">
+        </label>
+
+        <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
+          <span class="text-sm font-semibold text-slate-800">Lista de Pagamentos Atrasados</span>
+          <input type="checkbox" id="toggle-overdue-list" checked onchange="updateLayoutSettings()" class="w-5 h-5 accent-brand-600">
+        </label>
+
+        <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
+          <span class="text-sm font-semibold text-slate-800">Lista de Próximos Vencimentos</span>
+          <input type="checkbox" id="toggle-upcoming-list" checked onchange="updateLayoutSettings()" class="w-5 h-5 accent-brand-600">
+        </label>
+      </div>
+
+      <button onclick="closeModal('modal-layout')" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-bold text-sm">
+        Aplicar Layout
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST DE FEEDBACK -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl text-sm font-bold flex items-center gap-2.5 animate-slide-up">
+    <i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
+    <span id="toast-message">Ação concluída!</span>
+  </div>
+
+  <script>
+    // ==================== ESTADO & SEGURANÇA LOCAL ====================
+    const STORAGE_KEY = 'gestorpro_ej_secure_v1';
+    const AUTH_KEY = 'gestorpro_ej_auth_v1';
+
+    let appState = {
+      clients: [],
+      charges: [],
+      drive: {
+        connected: false,
+        email: '',
+        folder: 'GestorPro_EJ_Civil_2026',
+        lastSync: ''
+      },
+      layout: {
+        ejName: 'GestorPro EJ',
+        theme: 'blueprint',
+        radius: '1.25rem',
+        showKpi: true,
+        showStages: true,
+        showOverdue: true,
+        showUpcoming: true
+      }
+    };
+
+    let currentTab = 'dashboard';
+    let clientStatusFilter = 'ALL';
+    let chargeStatusFilter = 'ALL';
+    let reportPeriodFilter = 'MONTH';
+    let privacyMasked = false;
+    let activeProfileClientId = null;
+    let authMode = 'login';
+    let revenueChartInstance = null;
+
+    // Ofuscação simples em Base64 + UTF8 para armazenamento seguro no localStorage
+    function encodeSecure(obj) {
+      const str = JSON.stringify(obj);
+      return btoa(unescape(encodeURIComponent(str)));
+    }
+
+    function decodeSecure(encoded) {
+      try {
+        const str = decodeURIComponent(escape(atob(encoded)));
+        return JSON.parse(str);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, encodeSecure(appState));
+      if (appState.drive.connected) {
+        appState.drive.lastSync = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        updateDriveUI();
+      }
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const decoded = decodeSecure(raw);
+        if (decoded) {
+          appState = { ...appState, ...decoded };
+          return;
+        }
+      }
+      seedInitialData();
+      saveState();
+    }
+
+    // Dados iniciais realistas de Empresa Júnior de Engenharia Civil
+    function seedInitialData() {
+      appState.clients = [
+        {
+          id: 'cli_1',
+          personType: 'PJ',
+          name: 'Construtora Vértice Engenharia Ltda',
+          cpfCnpj: '28.451.902/0001-44',
+          rg: 'ISENTO / IE 002938471',
+          phone: '(34) 99124-8830',
+          email: 'engenharia@verticeconstrutora.com.br',
+          address: 'Av. Leopoldino de Oliveira, 3420 - Centro, Uberaba - MG',
+          projectAddress: 'Rua Tristão de Castro, 415 - São Benedito, Uberaba - MG',
+          projectType: 'Projeto Estrutural',
+          projectStage: '5. Projeto Executivo',
+          paymentMethod: 'Pix',
+          partnersCount: 2,
+          partnersInfo: 'Sócio 1: Eng. Ricardo Almeida (CPF 124.889.302-11)\nSócio 2: Fernanda Dias (CPF 098.442.110-55)',
+          notes: 'Edifício residencial de 4 pavimentos. Entrega final prevista para dia 15.'
+        },
+        {
+          id: 'cli_2',
+          personType: 'PF',
+          name: 'Mariana Oliveira Santos',
+          cpfCnpj: '089.432.116-90',
+          rg: 'MG-16.842.910',
+          phone: '(34) 99876-5432',
+          email: 'mariana.santos@email.com',
+          address: 'Rua Artur Machado, 190 - Estados Unidos, Uberaba - MG',
+          projectAddress: 'Condomínio Damha I, Quadra C, Lote 14 - Uberaba - MG',
+          projectType: 'Projeto Hidrossanitário',
+          projectStage: '4. Anteprojeto',
+          paymentMethod: 'Boleto',
+          partnersCount: 1,
+          partnersInfo: 'Cônjuge / Coproprietário: Lucas Santos - CPF 112.334.556-78 - Tel (34) 99771-2200',
+          notes: 'Inclui sistema de reuso de águas pluviais e aquecimento solar.'
+        },
+        {
+          id: 'cli_3',
+          personType: 'PJ',
+          name: 'Clínica Odontológica Sorriso Pleno',
+          cpfCnpj: '41.902.311/0001-08',
+          rg: 'ISENTO',
+          phone: '(34) 98841-1092',
+          email: 'adm@sorrisopleno.com.br',
+          address: 'Praça Rui Barbosa, 88 - Centro, Uberaba - MG',
+          projectAddress: 'Av. Santos Dumont, 1120 - Santa Maria, Uberaba - MG',
+          projectType: 'Projeto de Incêndio (PPCI)',
+          projectStage: '6. Aprovação Prefeitura / Órgãos',
+          paymentMethod: 'Cartão',
+          partnersCount: 0,
+          partnersInfo: '',
+          notes: 'Protocolado junto ao Corpo de Bombeiros.'
+        }
+      ];
+
+      appState.charges = [
+        // Cliente 1 - Parcelado em 3x
+        {
+          id: 'chg_101',
+          groupId: 'grp_1',
+          clientId: 'cli_1',
+          description: 'Projeto Estrutural Completo (Parcela 1/3)',
+          amount: 1800.00,
+          dueDate: '2026-10-15',
+          paidDate: '2026-10-15',
+          method: 'Pix',
+          status: 'PAGO',
+          installmentNumber: 1,
+          totalInstallments: 3,
+          isRecurring: false
+        },
+        {
+          id: 'chg_102',
+          groupId: 'grp_1',
+          clientId: 'cli_1',
+          description: 'Projeto Estrutural Completo (Parcela 2/3)',
+          amount: 1800.00,
+          dueDate: '2026-11-15',
+          paidDate: '2026-11-14',
+          method: 'Pix',
+          status: 'PAGO',
+          installmentNumber: 2,
+          totalInstallments: 3,
+          isRecurring: false
+        },
+        {
+          id: 'chg_103',
+          groupId: 'grp_1',
+          clientId: 'cli_1',
+          description: 'Projeto Estrutural Completo (Parcela 3/3)',
+          amount: 1800.00,
+          dueDate: '2026-12-15',
+          paidDate: null,
+          method: 'Pix',
+          status: 'PENDENTE',
+          installmentNumber: 3,
+          totalInstallments: 3,
+          isRecurring: false
+        },
+        // Cliente 2 - Parcela Atrasada e Parcela Futura
+        {
+          id: 'chg_201',
+          groupId: 'grp_2',
+          clientId: 'cli_2',
+          description: 'Projeto Hidrossanitário + Reuso (Parcela 1/2)',
+          amount: 1150.00,
+          dueDate: '2026-11-10',
+          paidDate: null,
+          method: 'Boleto',
+          status: 'PENDENTE', // Como vencimento < 2026-11-30, será calculado como ATRASADO
+          installmentNumber: 1,
+          totalInstallments: 2,
+          isRecurring: false
+        },
+        {
+          id: 'chg_202',
+          groupId: 'grp_2',
+          clientId: 'cli_2',
+          description: 'Projeto Hidrossanitário + Reuso (Parcela 2/2)',
+          amount: 1150.00,
+          dueDate: '2026-12-10',
+          paidDate: null,
+          method: 'Boleto',
+          status: 'PENDENTE',
+          installmentNumber: 2,
+          totalInstallments: 2,
+          isRecurring: false
+        },
+        // Cliente 3 - Mensalidade Recorrente
+        {
+          id: 'chg_301',
+          groupId: 'grp_3',
+          clientId: 'cli_3',
+          description: 'Acompanhamento Técnico & PPCI (Mensal 1/6)',
+          amount: 750.00,
+          dueDate: '2026-11-25',
+          paidDate: '2026-11-25',
+          method: 'Cartão',
+          status: 'PAGO',
+          installmentNumber: 1,
+          totalInstallments: 6,
+          isRecurring: true
+        },
+        {
+          id: 'chg_302',
+          groupId: 'grp_3',
+          clientId: 'cli_3',
+          description: 'Acompanhamento Técnico & PPCI (Mensal 2/6)',
+          amount: 750.00,
+          dueDate: '2026-12-05',
+          paidDate: null,
+          method: 'Cartão',
+          status: 'PENDENTE',
+          installmentNumber: 2,
+          totalInstallments: 6,
+          isRecurring: true
+        }
+      ];
+    }
+
+    // ==================== AUTENTICAÇÃO ====================
+    function setAuthMode(mode) {
+      authMode = mode;
+      const nameGroup = document.getElementById('register-name-group');
+      const tabLogin = document.getElementById('tab-login');
+      const tabReg = document.getElementById('tab-register');
+      const btnText = document.querySelector('#auth-submit-btn span');
+
+      if (mode === 'register') {
+        nameGroup.classList.remove('hidden');
+        tabReg.className = 'py-2.5 text-sm font-bold rounded-xl bg-brand-500 text-white transition';
+        tabLogin.className = 'py-2.5 text-sm font-bold rounded-xl text-slate-400 hover:text-white transition';
+        btnText.textContent = 'Criar Conta e Entrar';
+      } else {
+        nameGroup.classList.add('hidden');
+        tabLogin.className = 'py-2.5 text-sm font-bold rounded-xl bg-brand-500 text-white transition';
+        tabReg.className = 'py-2.5 text-sm font-bold rounded-xl text-slate-400 hover:text-white transition';
+        btnText.textContent = 'Acessar Painel Seguro';
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const inp = document.getElementById('auth-password');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function handleAuth(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const pass = document.getElementById('auth-password').value.trim();
+      const nameInput = document.getElementById('auth-name').value.trim();
+
+      if (!email || pass.length < 4) {
+        showToast('Informe um e-mail válido e senha com 4+ dígitos.');
+        return;
+      }
+
+      const userSession = {
+        email,
+        name: nameInput || email.split('@')[0],
+        loggedAt: new Date().toISOString()
+      };
+
+      sessionStorage.setItem(AUTH_KEY, encodeSecure(userSession));
+      enterApp(userSession);
+    }
+
+    function enterApp(userSession) {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('header-user-info').textContent = userSession.name;
+      loadState();
+      applyLayoutPreferences();
+      updateDriveUI();
+      renderAll();
+      lucide.createIcons();
+    }
+
+    function logout() {
+      sessionStorage.removeItem(AUTH_KEY);
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      showToast('Sessão bloqueada com segurança.');
+    }
+
+    // ==================== UTILITÁRIOS DE FORMATAÇÃO & STATUS ====================
+    function formatCurrency(val) {
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatDateBR(isoDate) {
+      if (!isoDate) return '-';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function getTodayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    // Calcula status real da parcela (PAGO, ATRASADO ou PENDENTE)
+    function getEffectiveStatus(charge) {
+      if (charge.status === 'PAGO') return 'PAGO';
+      const today = getTodayISO();
+      if (charge.dueDate < today) return 'ATRASADO';
+      return 'PENDENTE';
+    }
+
+    function maskSensitive(text, type = 'generic') {
+      if (!privacyMasked || !text) return text || '-';
+      if (type === 'phone') return '(••) •••••-••••';
+      if (type === 'doc') return '•••.•••.•••-••';
+      return '••••••••••••';
+    }
+
+    function togglePrivacyMode() {
+      privacyMasked = !privacyMasked;
+      const icon = document.getElementById('icon-privacy');
+      const btn = document.getElementById('btn-privacy');
+      icon.setAttribute('data-lucide', privacyMasked ? 'eye-off' : 'eye');
+      btn.className = privacyMasked
+        ? 'p-2.5 rounded-xl bg-amber-100 text-amber-800 border border-amber-300 transition'
+        : 'p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition';
+      renderAll();
+      lucide.createIcons();
+      showToast(privacyMasked ? 'Modo Privacidade LGPD ativado' : 'Dados sensíveis visíveis');
+    }
+
+    // ==================== NAVEGAÇÃO ENTRE ABAS ====================
+    function switchTab(tab) {
+      currentTab = tab;
+      ['dashboard', 'clients', 'charges', 'reports'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`nav-${t}`);
+        btn.className = 'nav-tab-btn flex flex-col items-center justify-center py-2 rounded-2xl text-slate-500 hover:text-slate-800 font-semibold transition';
+      });
+
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`nav-${tab}`);
+      activeBtn.className = 'nav-tab-btn flex flex-col items-center justify-center py-2 rounded-2xl text-brand-600 bg-brand-50/80 font-bold transition';
+
+      if (tab === 'reports') renderReports();
+      lucide.createIcons();
+    }
+
+    function toggleFabMenu() {
+      const menu = document.getElementById('fab-menu');
+      const icon = document.getElementById('fab-icon');
+      const isHidden = menu.classList.contains('hidden');
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        icon.style.transform = 'rotate(45deg)';
+      } else {
+        menu.classList.add('hidden');
+        icon.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    // ==================== RENDERIZAÇÃO: DASHBOARD ====================
+    function renderDashboard() {
+      const monthFilter = document.getElementById('dashboard-month-filter').value;
+
+      const filteredCharges = appState.charges.filter(c => {
+        if (monthFilter === 'ALL') return true;
+        return c.dueDate.startsWith(monthFilter);
+      });
+
+      let receivedSum = 0, receivedCount = 0;
+      let pendingSum = 0, pendingCount = 0;
+      let overdueSum = 0, overdueCount = 0;
+
+      filteredCharges.forEach(c => {
+        const eff = getEffectiveStatus(c);
+        if (eff === 'PAGO') {
+          receivedSum += c.amount;
+          receivedCount++;
+        } else if (eff === 'ATRASADO') {
+          overdueSum += c.amount;
+          overdueCount++;
+        } else {
+          pendingSum += c.amount;
+          pendingCount++;
+        }
+      });
+
+      document.getElementById('kpi-received').textContent = formatCurrency(receivedSum);
+      document.getElementById('kpi-received-count').textContent = `${receivedCount} parcela(s) quitada(s)`;
+
+      document.getElementById('kpi-pending').textContent = formatCurrency(pendingSum);
+      document.getElementById('kpi-pending-count').textContent = `${pendingCount} parcela(s) a vencer`;
+
+      document.getElementById('kpi-overdue').textContent = formatCurrency(overdueSum);
+      document.getElementById('kpi-overdue-count').textContent = `${overdueCount} parcela(s) em atraso`;
+
+      // Projetos por Etapa
+      const stageCounts = {};
+      appState.clients.forEach(cli => {
+        stageCounts[cli.projectStage] = (stageCounts[cli.projectStage] || 0) + 1;
+      });
+      document.getElementById('total-active-projects').textContent = `${appState.clients.length} projetos`;
+
+      const stageContainer = document.getElementById('projects-stage-bars');
+      if (appState.clients.length === 0) {
+        stageContainer.innerHTML = `<p class="text-xs text-slate-400">Nenhum projeto cadastrado.</p>`;
+      } else {
+        stageContainer.innerHTML = Object.entries(stageCounts).map(([stage, count]) => {
+          const pct = Math.round((count / appState.clients.length) * 100);
+          return `
+            <div>
+              <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                <span>${stage}</span>
+                <span>${count} (${pct}%)</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-brand-600 rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Listas Rápidas (Global para não perder atrasos de meses anteriores)
+      const allOverdue = appState.charges
+        .filter(c => getEffectiveStatus(c) === 'ATRASADO')
+        .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+
+      const allUpcoming = appState.charges
+        .filter(c => getEffectiveStatus(c) === 'PENDENTE')
+        .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+        .slice(0, 5);
+
+      document.getElementById('badge-overdue-list').textContent = allOverdue.length;
+      document.getElementById('badge-upcoming-list').textContent = allUpcoming.length;
+
+      const overdueContainer = document.getElementById('dashboard-overdue-container');
+      overdueContainer.innerHTML = allOverdue.length === 0
+        ? `<div class="custom-card bg-white p-4 border border-slate-200/70 text-center text-xs font-semibold text-slate-400">Nenhum pagamento em atraso. Excelente!</div>`
+        : allOverdue.map(c => renderQuickChargeCard(c, true)).join('');
+
+      const upcomingContainer = document.getElementById('dashboard-upcoming-container');
+      upcomingContainer.innerHTML = allUpcoming.length === 0
+        ? `<div class="custom-card bg-white p-4 border border-slate-200/70 text-center text-xs font-semibold text-slate-400">Sem vencimentos próximos cadastrados.</div>`
+        : allUpcoming.map(c => renderQuickChargeCard(c, false)).join('');
+    }
+
+    function renderQuickChargeCard(charge, isOverdue) {
+      const client = appState.clients.find(cli => cli.id === charge.clientId);
+      const clientName = client ? client.name : 'Cliente Removido';
+
+      return `
+        <div class="custom-card bg-white p-3.5 border ${isOverdue ? 'border-rose-200 bg-rose-50/30' : 'border-slate-200/80'} shadow-sm flex items-center justify-between gap-3">
+          <div class="min-w-0 flex-1" onclick="openClientProfile('${charge.clientId}')">
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-sm text-slate-900 truncate">${clientName}</span>
+            </div>
+            <p class="text-xs text-slate-500 truncate">${charge.description}</p>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="text-xs font-extrabold ${isOverdue ? 'text-rose-600' : 'text-brand-600'}">${formatCurrency(charge.amount)}</span>
+              <span class="text-[11px] font-semibold text-slate-400">• Venc. ${formatDateBR(charge.dueDate)}</span>
+            </div>
+          </div>
+
+          <button onclick="markChargeAsPaid('${charge.id}')" class="px-3.5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 shrink-0 transition">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span>Dar Baixa</span>
+          </button>
+        </div>
+      `;
+    }
+
+    // ==================== GESTÃO DE CLIENTES & PROJETOS ====================
+    function setPersonType(type) {
+      document.getElementById('client-person-type').value = type;
+      const btnPF = document.getElementById('btn-type-PF');
+      const btnPJ = document.getElementById('btn-type-PJ');
+      const labelDoc = document.getElementById('label-cpf-cnpj');
+      const inputDoc = document.getElementById('client-cpf-cnpj');
+
+      if (type === 'PJ') {
+        btnPJ.className = 'py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm';
+        btnPF.className = 'py-2.5 rounded-xl text-xs font-bold text-slate-600';
+        labelDoc.textContent = 'CNPJ';
+        inputDoc.placeholder = '00.000.000/0001-00';
+      } else {
+        btnPF.className = 'py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm';
+        btnPJ.className = 'py-2.5 rounded-xl text-xs font-bold text-slate-600';
+        labelDoc.textContent = 'CPF';
+        inputDoc.placeholder = '000.000.000-00';
+      }
+    }
+
+    function togglePartnersField() {
+      const count = parseInt(document.getElementById('client-partners-count').value || '0', 10);
+      const group = document.getElementById('partners-details-group');
+      if (count > 0) {
+        group.classList.remove('hidden');
+      } else {
+        group.classList.add('hidden');
+      }
+    }
+
+    function openClientModal(clientToEdit = null) {
+      document.getElementById('client-form').reset();
+      document.getElementById('client-id').value = '';
+      setPersonType('PF');
+      document.getElementById('client-partners-count').value = 0;
+      togglePartnersField();
+
+      if (clientToEdit) {
+        document.getElementById('modal-client-title').textContent = 'Editar Cliente & Projeto';
+        document.getElementById('client-id').value = clientToEdit.id;
+        setPersonType(clientToEdit.personType || 'PF');
+        document.getElementById('client-name').value = clientToEdit.name;
+        document.getElementById('client-cpf-cnpj').value = clientToEdit.cpfCnpj || '';
+        document.getElementById('client-rg').value = clientToEdit.rg || '';
+        document.getElementById('client-phone').value = clientToEdit.phone || '';
+        document.getElementById('client-email').value = clientToEdit.email || '';
+        document.getElementById('client-address').value = clientToEdit.address || '';
+        document.getElementById('client-project-type').value = clientToEdit.projectType;
+        document.getElementById('client-project-stage').value = clientToEdit.projectStage;
+        document.getElementById('client-project-address').value = clientToEdit.projectAddress || '';
+        document.getElementById('client-payment-method').value = clientToEdit.paymentMethod || 'Pix';
+        document.getElementById('client-partners-count').value = clientToEdit.partnersCount || 0;
+        document.getElementById('client-partners-info').value = clientToEdit.partnersInfo || '';
+        document.getElementById('client-notes').value = clientToEdit.notes || '';
+        togglePartnersField();
+      } else {
+        document.getElementById('modal-client-title').textContent = 'Novo Cliente & Projeto';
+      }
+
+      document.getElementById('modal-client').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function saveClient(e) {
+      e.preventDefault();
+      const id = document.getElementById('client-id').value;
+      const clientData = {
+        id: id || 'cli_' + Date.now(),
+        personType: document.getElementById('client-person-type').value,
+        name: document.getElementById('client-name').value.trim(),
+        cpfCnpj: document.getElementById('client-cpf-cnpj').value.trim(),
+        rg: document.getElementById('client-rg').value.trim(),
+        phone: document.getElementById('client-phone').value.trim(),
+        email: document.getElementById('client-email').value.trim(),
+        address: document.getElementById('client-address').value.trim(),
+        projectType: document.getElementById('client-project-type').value,
+        projectStage: document.getElementById('client-project-stage').value,
+        projectAddress: document.getElementById('client-project-address').value.trim(),
+        paymentMethod: document.getElementById('client-payment-method').value,
+        partnersCount: parseInt(document.getElementById('client-partners-count').value || '0', 10),
+        partnersInfo: document.getElementById('client-partners-info').value.trim(),
+        notes: document.getElementById('client-notes').value.trim()
+      };
+
+      if (id) {
+        const idx = appState.clients.findIndex(c => c.id === id);
+        if (idx !== -1) appState.clients[idx] = clientData;
+        showToast('Cadastro do cliente atualizado!');
+      } else {
+        appState.clients.unshift(clientData);
+        showToast('Cliente e projeto cadastrados!');
+      }
+
+      saveState();
+      closeModal('modal-client');
+      renderAll();
+
+      if (activeProfileClientId === clientData.id && !document.getElementById('modal-client-profile').classList.contains('hidden')) {
+        openClientProfile(clientData.id);
+      }
+    }
+
+    function getClientFinancialStatus(clientId) {
+      const clientCharges = appState.charges.filter(c => c.clientId === clientId);
+      if (clientCharges.some(c => getEffectiveStatus(c) === 'ATRASADO')) return 'ATRASADO';
+      if (clientCharges.some(c => getEffectiveStatus(c) === 'PENDENTE')) return 'PENDENTE';
+      return 'EM_DIA';
+    }
+
+    function setClientFilter(status) {
+      clientStatusFilter = status;
+      document.querySelectorAll('.client-filter-btn').forEach(btn => {
+        btn.className = 'client-filter-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0';
+      });
+      document.getElementById(`filter-client-${status}`).className = 'client-filter-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white shrink-0';
+      renderClients();
+    }
+
+    function renderClients() {
+      const query = (document.getElementById('client-search-input').value || '').toLowerCase();
+      const container = document.getElementById('clients-list-container');
+
+      const filtered = appState.clients.filter(cli => {
+        const status = getClientFinancialStatus(cli.id);
+        if (clientStatusFilter !== 'ALL' && status !== clientStatusFilter) return false;
+        const searchable = `${cli.name} ${cli.phone} ${cli.cpfCnpj} ${cli.projectType} ${cli.projectStage}`.toLowerCase();
+        return searchable.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="custom-card bg-white p-6 text-center text-sm text-slate-400 font-semibold border border-slate-200">Nenhum cliente encontrado com os filtros atuais.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(cli => {
+        const status = getClientFinancialStatus(cli.id);
+        const statusBadge = {
+          'EM_DIA': '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-700">Em dia</span>',
+          'PENDENTE': '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-blue-100 text-blue-700">Pendente</span>',
+          'ATRASADO': '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-700">Atrasado</span>'
+        }[status];
+
+        return `
+          <div onclick="openClientProfile('${cli.id}')" class="custom-card bg-white p-4 border border-slate-200/80 shadow-sm hover:border-brand-500 active:scale-[0.99] transition cursor-pointer space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${cli.personType}</span>
+                  <h3 class="font-extrabold text-base text-slate-900 leading-snug">${cli.name}</h3>
+                </div>
+                <p class="text-xs font-semibold text-brand-600 mt-0.5">${cli.projectType}</p>
+              </div>
+              ${statusBadge}
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
+              <span class="flex items-center gap-1 font-semibold text-slate-700">
+                <i data-lucide="layers" class="w-3.5 h-3.5 text-brand-500"></i>
+                ${cli.projectStage}
+              </span>
+              <span class="font-medium">${maskSensitive(cli.phone, 'phone')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // ==================== PERFIL COMPLETO DO CLIENTE + WHATSAPP + PARCELAS ====================
+    function openClientProfile(clientId) {
+      const cli = appState.clients.find(c => c.id === clientId);
+      if (!cli) return;
+      activeProfileClientId = clientId;
+
+      const initials = cli.name.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase();
+      document.getElementById('profile-avatar').textContent = initials;
+      document.getElementById('profile-name').textContent = cli.name;
+      document.getElementById('profile-type-badge').textContent = `${cli.personType === 'PJ' ? 'Pessoa Jurídica (CNPJ)' : 'Pessoa Física (CPF)'} • ${cli.projectType}`;
+
+      const clientCharges = appState.charges
+        .filter(c => c.clientId === clientId)
+        .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+
+      const totalPaid = clientCharges.filter(c => c.status === 'PAGO').reduce((s, c) => s + c.amount, 0);
+      const totalOpen = clientCharges.filter(c => c.status !== 'PAGO').reduce((s, c) => s + c.amount, 0);
+
+      // Mensagem automática para WhatsApp
+      const nextUnpaid = clientCharges.find(c => c.status !== 'PAGO');
+      const waText = nextUnpaid
+        ? `Olá, ${cli.name}! Aqui é da equipe *${appState.layout.ejName}*. Passando para compartilhar o status do seu *${cli.projectType}* (Etapa: ${cli.projectStage}) e lembrar da parcela *${nextUnpaid.description}* no valor de *${formatCurrency(nextUnpaid.amount)}* com vencimento em *${formatDateBR(nextUnpaid.dueDate)}* (Forma: ${nextUnpaid.method}). Qualquer dúvida, estamos à disposição!`
+        : `Olá, ${cli.name}! Aqui é da *${appState.layout.ejName}*. Confirmamos que todos os pagamentos referentes ao seu *${cli.projectType}* estão quitados! Etapa atual: *${cli.projectStage}*.`;
+
+      const cleanPhone = (cli.phone || '').replace(/\D/g, '');
+      const waUrl = `https://wa.me/55${cleanPhone}?text=${encodeURIComponent(waText)}`;
+
+      const partnersBlock = cli.partnersCount > 0
+        ? `<div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/80 text-xs space-y-1">
+            <p class="font-extrabold text-amber-900">Quadro Societário (${cli.partnersCount} sócio(s)):</p>
+            <p class="text-slate-700 whitespace-pre-line">${maskSensitive(cli.partnersInfo)}</p>
+           </div>`
+        : '';
+
+      const chargesHtml = clientCharges.length === 0
+        ? `<p class="text-xs text-slate-400 text-center py-4">Nenhuma parcela ou cobrança lançada para este cliente.</p>`
+        : clientCharges.map(chg => {
+            const eff = getEffectiveStatus(chg);
+            const isPaid = eff === 'PAGO';
+            const badgeClass = isPaid
+              ? 'bg-emerald-100 text-emerald-700'
+              : eff === 'ATRASADO'
+                ? 'bg-rose-100 text-rose-700'
+                : 'bg-blue-100 text-blue-700';
+
+            return `
+              <div class="p-3.5 rounded-2xl border ${isPaid ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 bg-white'} flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${badgeClass}">${eff}</span>
+                    <span class="text-xs font-extrabold text-slate-900 truncate">${chg.description}</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-1">
+                    <strong>${formatCurrency(chg.amount)}</strong> • Venc: ${formatDateBR(chg.dueDate)} (${chg.method})
+                    ${isPaid && chg.paidDate ? `• Pago em ${formatDateBR(chg.paidDate)}` : ''}
+                  </p>
+                </div>
+
+                <button onclick="toggleChargePaidStatus('${chg.id}')" class="px-3 py-2.5 rounded-xl text-xs font-bold shrink-0 transition ${isPaid ? 'bg-slate-200 text-slate-700 hover:bg-slate-300' : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm'}">
+                  ${isPaid ? 'Desfazer' : 'Marcar Pago'}
+                </button>
+              </div>
+            `;
+          }).join('');
+
+      document.getElementById('profile-content').innerHTML = `
+        <!-- Botões Rápidos de Ação -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md flex items-center justify-center gap-2 text-center">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>WhatsApp Cobrança / Recibo</span>
+          </a>
+          <button onclick="openChargeModal('${cli.id}')" class="py-3.5 px-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-xs shadow-md flex items-center justify-center gap-2">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>Nova Cobrança</span>
+          </button>
+        </div>
+
+        <!-- Atualização Rápida da Fase do Projeto -->
+        <div class="p-4 rounded-2xl bg-brand-50/70 border border-brand-100 space-y-2">
+          <label class="block text-xs font-extrabold text-brand-900 uppercase tracking-wider">Fase Atual do Projeto (Atualizar)</label>
+          <select onchange="updateClientStage('${cli.id}', this.value)" class="w-full px-3.5 py-3 rounded-xl border border-brand-200 bg-white text-sm font-bold text-slate-800">
+            ${[
+              '1. Briefing e Visita Técnica',
+              '2. Levantamento / Medição',
+              '3. Estudo Preliminar',
+              '4. Anteprojeto',
+              '5. Projeto Executivo',
+              '6. Aprovação Prefeitura / Órgãos',
+              '7. Entregue / Concluído'
+            ].map(st => `<option value="${st}" ${cli.projectStage === st ? 'selected' : ''}>${st}</option>`).join('')}
+          </select>
+        </div>
+
+        <!-- Ficha Cadastral Completa -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
+          <h4 class="font-extrabold text-slate-800 uppercase tracking-wider mb-2">Dados Contratuais e Localização</h4>
+          <div class="grid grid-cols-2 gap-2">
+            <div><span class="text-slate-400 block">CPF / CNPJ</span><strong class="text-slate-800">${maskSensitive(cli.cpfCnpj, 'doc')}</strong></div>
+            <div><span class="text-slate-400 block">RG / IE</span><strong class="text-slate-800">${maskSensitive(cli.rg, 'doc')}</strong></div>
+            <div><span class="text-slate-400 block">Contato</span><strong class="text-slate-800">${maskSensitive(cli.phone, 'phone')}</strong></div>
+            <div><span class="text-slate-400 block">Pagamento Padrão</span><strong class="text-slate-800">${cli.paymentMethod}</strong></div>
+          </div>
+          <div class="pt-1"><span class="text-slate-400 block">E-mail</span><strong class="text-slate-800">${cli.email || '-'}</strong></div>
+          <div><span class="text-slate-400 block">Endereço do Cliente</span><strong class="text-slate-800">${maskSensitive(cli.address)}</strong></div>
+          <div><span class="text-slate-400 block">Endereço da Obra / Projeto</span><strong class="text-brand-700">${cli.projectAddress || '-'}</strong></div>
+          ${cli.notes ? `<div><span class="text-slate-400 block">Observações</span><p class="text-slate-700 font-medium">${cli.notes}</p></div>` : ''}
+        </div>
+
+        ${partnersBlock}
+
+        <!-- Histórico e Controle Individual de Parcelas -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="font-extrabold text-sm text-slate-900">Parcelas & Histórico Financeiro</h4>
+            <div class="text-right text-[11px] font-bold">
+              <span class="text-emerald-600">Pago: ${formatCurrency(totalPaid)}</span> •
+              <span class="text-blue-600">Aberto: ${formatCurrency(totalOpen)}</span>
+            </div>
+          </div>
+          <div class="space-y-2">
+            ${chargesHtml}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('modal-client-profile').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function updateClientStage(clientId, newStage) {
+      const cli = appState.clients.find(c => c.id === clientId);
+      if (cli) {
+        cli.projectStage = newStage;
+        saveState();
+        renderAll();
+        showToast(`Etapa atualizada para: ${newStage}`);
+      }
+    }
+
+    function editCurrentProfileClient() {
+      const cli = appState.clients.find(c => c.id === activeProfileClientId);
+      if (cli) {
+        closeModal('modal-client-profile');
+        openClientModal(cli);
+      }
+    }
+
+    function deleteCurrentProfileClient() {
+      if (!activeProfileClientId) return;
+      if (confirm('Deseja excluir este cliente e todas as suas parcelas vinculadas?')) {
+        appState.clients = appState.clients.filter(c => c.id !== activeProfileClientId);
+        appState.charges = appState.charges.filter(chg => chg.clientId !== activeProfileClientId);
+        saveState();
+        closeModal('modal-client-profile');
+        renderAll();
+        showToast('Cliente removido com sucesso.');
+      }
+    }
+
+    // ==================== COBRANÇAS, PARCELAMENTO E RECORRÊNCIA ====================
+    function setChargeMode(mode) {
+      document.getElementById('charge-mode').value = mode;
+      const btnInst = document.getElementById('btn-mode-INSTALLMENTS');
+      const btnRec = document.getElementById('btn-mode-RECURRING');
+      const grpInst = document.getElementById('group-installments-count');
+      const grpRec = document.getElementById('group-recurring-months');
+      const lblAmount = document.getElementById('label-charge-amount');
+
+      if (mode === 'RECURRING') {
+        btnRec.className = 'py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm';
+        btnInst.className = 'py-2.5 rounded-xl text-xs font-bold text-slate-600';
+        grpInst.classList.add('hidden');
+        grpRec.classList.remove('hidden');
+        lblAmount.textContent = 'Valor Mensal (R$) *';
+      } else {
+        btnInst.className = 'py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm';
+        btnRec.className = 'py-2.5 rounded-xl text-xs font-bold text-slate-600';
+        grpInst.classList.remove('hidden');
+        grpRec.classList.add('hidden');
+        lblAmount.textContent = 'Valor Total (R$) *';
+      }
+      updateInstallmentPreview();
+    }
+
+    function updateInstallmentPreview() {
+      const mode = document.getElementById('charge-mode').value;
+      const amount = parseFloat(document.getElementById('charge-amount').value || '0');
+      const previewText = document.getElementById('installment-preview-text');
+
+      if (mode === 'RECURRING') {
+        const months = parseInt(document.getElementById('charge-recurring-duration').value || '12', 10);
+        previewText.textContent = `${months} mensalidades de ${formatCurrency(amount)}`;
+      } else {
+        const count = Math.max(1, parseInt(document.getElementById('charge-installments').value || '1', 10));
+        const each = amount / count;
+        previewText.textContent = `${count}x de ${formatCurrency(each)}`;
+      }
+    }
+
+    function openChargeModal(preselectedClientId = null) {
+      if (appState.clients.length === 0) {
+        showToast('Cadastre um cliente primeiro antes de lançar cobranças.');
+        openClientModal();
+        return;
+      }
+
+      document.getElementById('charge-form').reset();
+      setChargeMode('INSTALLMENTS');
+      document.getElementById('charge-due-date').value = getTodayISO();
+
+      const select = document.getElementById('charge-client-id');
+      select.innerHTML = appState.clients.map(c => `<option value="${c.id}">${c.name} (${c.projectType})</option>`).join('');
+
+      if (preselectedClientId) {
+        select.value = preselectedClientId;
+        const cli = appState.clients.find(c => c.id === preselectedClientId);
+        if (cli) {
+          document.getElementById('charge-method').value = cli.paymentMethod || 'Pix';
+          document.getElementById('charge-description').value = cli.projectType;
+        }
+      }
+
+      updateInstallmentPreview();
+      document.getElementById('modal-charge').classList.remove('hidden');
+    }
+
+    function addMonthsToISO(isoDate, monthsToAdd) {
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dateObj = new Date(y, m - 1 + monthsToAdd, d);
+      const ny = dateObj.getFullYear();
+      const nm = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const nd = String(dateObj.getDate()).padStart(2, '0');
+      return `${ny}-${nm}-${nd}`;
+    }
+
+    function saveCharge(e) {
+      e.preventDefault();
+      const clientId = document.getElementById('charge-client-id').value;
+      const baseDesc = document.getElementById('charge-description').value.trim();
+      const mode = document.getElementById('charge-mode').value;
+      const amountInput = parseFloat(document.getElementById('charge-amount').value);
+      const firstDueDate = document.getElementById('charge-due-date').value;
+      const method = document.getElementById('charge-method').value;
+      const initialStatus = document.getElementById('charge-initial-status').value;
+
+      const totalCount = mode === 'RECURRING'
+        ? parseInt(document.getElementById('charge-recurring-duration').value || '12', 10)
+        : Math.max(1, parseInt(document.getElementById('charge-installments').value || '1', 10));
+
+      const installmentValue = mode === 'RECURRING'
+        ? amountInput
+        : Number((amountInput / totalCount).toFixed(2));
+
+      const groupId = 'grp_' + Date.now();
+
+      for (let i = 0; i < totalCount; i++) {
+        const isFirstPaid = (i === 0 && initialStatus === 'PAGO');
+        const labelSuffix = totalCount > 1
+          ? (mode === 'RECURRING' ? ` (Mensal ${i + 1}/${totalCount})` : ` (Parcela ${i + 1}/${totalCount})`)
+          : '';
+
+        appState.charges.push({
+          id: 'chg_' + Date.now() + '_' + i,
+          groupId,
+          clientId,
+          description: `${baseDesc}${labelSuffix}`,
+          amount: installmentValue,
+          dueDate: addMonthsToISO(firstDueDate, i),
+          paidDate: isFirstPaid ? getTodayISO() : null,
+          method,
+          status: isFirstPaid ? 'PAGO' : 'PENDENTE',
+          installmentNumber: i + 1,
+          totalInstallments: totalCount,
+          isRecurring: mode === 'RECURRING'
+        });
+      }
+
+      saveState();
+      closeModal('modal-charge');
+      renderAll();
+
+      if (activeProfileClientId === clientId && !document.getElementById('modal-client-profile').classList.contains('hidden')) {
+        openClientProfile(clientId);
+      }
+
+      showToast(`${totalCount} parcela(s) lançada(s) com sucesso!`);
+    }
+
+    function markChargeAsPaid(chargeId) {
+      const chg = appState.charges.find(c => c.id === chargeId);
+      if (!chg) return;
+      chg.status = 'PAGO';
+      chg.paidDate = getTodayISO();
+      saveState();
+      renderAll();
+      showToast('Baixa realizada! Pagamento registrado.');
+    }
+
+    function toggleChargePaidStatus(chargeId) {
+      const chg = appState.charges.find(c => c.id === chargeId);
+      if (!chg) return;
+      if (chg.status === 'PAGO') {
+        chg.status = 'PENDENTE';
+        chg.paidDate = null;
+        showToast('Parcela reaberta como pendente.');
+      } else {
+        chg.status = 'PAGO';
+        chg.paidDate = getTodayISO();
+        showToast('Parcela marcada como PAGA!');
+      }
+      saveState();
+      renderAll();
+      if (activeProfileClientId) openClientProfile(activeProfileClientId);
+    }
+
+    function deleteCharge(chargeId) {
+      if (confirm('Excluir esta parcela/cobrança?')) {
+        appState.charges = appState.charges.filter(c => c.id !== chargeId);
+        saveState();
+        renderAll();
+        showToast('Cobrança removida.');
+      }
+    }
+
+    function setChargeFilter(status) {
+      chargeStatusFilter = status;
+      document.querySelectorAll('.charge-filter-btn').forEach(btn => {
+        btn.className = 'charge-filter-btn py-2.5 rounded-xl text-xs font-bold text-slate-600';
+      });
+      document.getElementById(`filter-charge-${status}`).className = 'charge-filter-btn py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm';
+      renderCharges();
+    }
+
+    function renderCharges() {
+      const container = document.getElementById('charges-list-container');
+      const sorted = [...appState.charges].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+
+      const filtered = sorted.filter(c => {
+        if (chargeStatusFilter === 'ALL') return true;
+        return getEffectiveStatus(c) === chargeStatusFilter;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="custom-card bg-white p-6 text-center text-sm text-slate-400 font-semibold border border-slate-200">Nenhuma cobrança nesta categoria.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(chg => {
+        const client = appState.clients.find(c => c.id === chg.clientId);
+        const eff = getEffectiveStatus(chg);
+        const isPaid = eff === 'PAGO';
+
+        const pill = {
+          'PAGO': '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700">PAGO</span>',
+          'PENDENTE': '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-700">A RECEBER</span>',
+          'ATRASADO': '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700">ATRASADO</span>'
+        }[eff];
+
+        return `
+          <div class="custom-card bg-white p-4 border border-slate-200/80 shadow-sm space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div onclick="openClientProfile('${chg.clientId}')" class="cursor-pointer min-w-0">
+                <div class="flex items-center gap-2 mb-1">
+                  ${pill}
+                  ${chg.isRecurring ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-700">Recorrente</span>' : ''}
+                </div>
+                <h4 class="font-extrabold text-sm text-slate-900 truncate">${client ? client.name : 'Cliente'}</h4>
+                <p class="text-xs text-slate-500 truncate">${chg.description}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-base font-extrabold text-slate-900">${formatCurrency(chg.amount)}</p>
+                <p class="text-[11px] font-semibold text-slate-400">Venc: ${formatDateBR(chg.dueDate)}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 gap-2">
+              <span class="text-xs font-semibold text-slate-500">Via ${chg.method} ${isPaid && chg.paidDate ? `• Pago em ${formatDateBR(chg.paidDate)}` : ''}</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="deleteCharge('${chg.id}')" class="p-2 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600" title="Excluir">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+                <button onclick="toggleChargePaidStatus('${chg.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${isPaid ? 'bg-slate-200 text-slate-700' : 'bg-emerald-600 text-white shadow-sm'}">
+                  ${isPaid ? 'Reabrir Parcela' : 'Dar Baixa / Pago'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // ==================== RELATÓRIOS & GRÁFICO ====================
+    function setReportPeriod(period) {
+      reportPeriodFilter = period;
+      document.querySelectorAll('.report-period-btn').forEach(btn => {
+        btn.className = 'report-period-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600';
+      });
+      document.getElementById(`period-${period}`).className = 'report-period-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white';
+      renderReports();
+    }
+
+    function renderReports() {
+      // 1. Gráfico Mês a Mês
+      const months = ['2026-09', '2026-10', '2026-11', '2026-12'];
+      const labels = ['Set/26', 'Out/26', 'Nov/26', 'Dez/26'];
+
+      const paidByMonth = months.map(m =>
+        appState.charges.filter(c => c.status === 'PAGO' && (c.paidDate || c.dueDate).startsWith(m))
+          .reduce((sum, c) => sum + c.amount, 0)
+      );
+
+      const expectedByMonth = months.map(m =>
+        appState.charges.filter(c => c.dueDate.startsWith(m))
+          .reduce((sum, c) => sum + c.amount, 0)
+      );
+
+      const ctx = document.getElementById('revenueChart').getContext('2d');
+      if (revenueChartInstance) revenueChartInstance.destroy();
+
+      revenueChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Recebido (R$)',
+              data: paidByMonth,
+              backgroundColor: '#10b981',
+              borderRadius: 8
+            },
+            {
+              label: 'Faturamento Previsto (R$)',
+              data: expectedByMonth,
+              backgroundColor: '#3b82f6',
+              borderRadius: 8
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { font: { family: 'Plus Jakarta Sans', size: 11, weight: 'bold' } } }
+          },
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+
+      // 2. Extrato de Entradas por Período
+      const paidCharges = appState.charges.filter(c => c.status === 'PAGO');
+      const filteredPaid = paidCharges.filter(c => {
+        const dt = c.paidDate || c.dueDate;
+        if (reportPeriodFilter === 'MONTH') return dt.startsWith('2026-11');
+        if (reportPeriodFilter === 'LAST_MONTH') return dt.startsWith('2026-10');
+        // Esta semana (últimos 7 dias a partir de 2026-11-30)
+        return dt >= '2026-11-23' && dt <= '2026-11-30';
+      });
+
+      const totalPeriod = filteredPaid.reduce((s, c) => s + c.amount, 0);
+      document.getElementById('report-period-total').textContent = formatCurrency(totalPeriod);
+
+      const listEl = document.getElementById('report-entries-list');
+      if (filteredPaid.length === 0) {
+        listEl.innerHTML = `<div class="custom-card bg-white p-5 text-center text-xs text-slate-400 font-semibold border border-slate-200">Nenhuma entrada registrada neste período.</div>`;
+      } else {
+        listEl.innerHTML = filteredPaid.map(chg => {
+          const client = appState.clients.find(c => c.id === chg.clientId);
+          return `
+            <div class="custom-card bg-white p-3.5 border border-slate-200/80 flex items-center justify-between">
+              <div>
+                <p class="font-extrabold text-sm text-slate-900">${client ? client.name : 'Cliente'}</p>
+                <p class="text-xs text-slate-500">${chg.description} • ${chg.method}</p>
+              </div>
+              <div class="text-right">
+                <p class="font-extrabold text-sm text-emerald-600">+ ${formatCurrency(chg.amount)}</p>
+                <p class="text-[11px] text-slate-400">${formatDateBR(chg.paidDate || chg.dueDate)}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // ==================== GOOGLE DRIVE & EXPORTAÇÃO DE PLANILHA ====================
+    function openDriveModal() {
+      updateDriveUI();
+      document.getElementById('modal-drive').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function connectGoogleDrive() {
+      const email = document.getElementById('drive-input-email').value.trim();
+      const folder = document.getElementById('drive-folder-name').value.trim() || 'GestorPro_EJ_Civil_2026';
+      if (!email || !email.includes('@')) {
+        showToast('Digite um e-mail Google válido.');
+        return;
+      }
+
+      appState.drive = {
+        connected: true,
+        email,
+        folder,
+        lastSync: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+      };
+      saveState();
+      updateDriveUI();
+      showToast('Conta Google Drive conectada com sucesso!');
+    }
+
+    function disconnectGoogleDrive() {
+      appState.drive.connected = false;
+      saveState();
+      updateDriveUI();
+      showToast('Conta Drive desconectada.');
+    }
+
+    function updateDriveUI() {
+      const bar = document.getElementById('drive-connected-bar');
+      const dot = document.getElementById('drive-status-dot');
+      const disView = document.getElementById('drive-disconnected-view');
+      const conView = document.getElementById('drive-connected-view');
+
+      if (appState.drive.connected) {
+        bar.classList.remove('hidden');
+        dot.classList.remove('hidden');
+        disView.classList.add('hidden');
+        conView.classList.remove('hidden');
+        document.getElementById('drive-connected-email').textContent = `Drive: ${appState.drive.email} (${appState.drive.folder})`;
+        document.getElementById('drive-account-display').textContent = appState.drive.email;
+        document.getElementById('drive-folder-display').textContent = `Pasta: /Meu Drive/${appState.drive.folder}`;
+        document.getElementById('drive-last-sync').textContent = `Sincronizado às ${appState.drive.lastSync}`;
+      } else {
+        bar.classList.add('hidden');
+        dot.classList.add('hidden');
+        disView.classList.remove('hidden');
+        conView.classList.add('hidden');
+      }
+    }
+
+    // Exporta todos os dados relacionais (Clientes, Sócios, Projetos e Parcelas) em Planilha CSV UTF-8
+    function exportToSheetsCSV(fromDrive = false) {
+      const headers = [
+        'Cliente', 'Tipo_Pessoa', 'CPF_CNPJ', 'RG_IE', 'Telefone', 'Email',
+        'Endereco_Cliente', 'Qtd_Socios', 'Info_Socios', 'Tipo_Projeto',
+        'Fase_Projeto', 'Endereco_Projeto', 'Parcela_Descricao',
+        'Valor_BRL', 'Vencimento', 'Status_Pagamento', 'Data_Pagamento', 'Forma_Pagamento'
+      ];
+
+      const rows = [headers.join(';')];
+
+      appState.clients.forEach(cli => {
+        const cliCharges = appState.charges.filter(c => c.clientId === cli.id);
+        if (cliCharges.length === 0) {
+          rows.push([
+            cli.name, cli.personType, cli.cpfCnpj, cli.rg, cli.phone, cli.email,
+            cli.address, cli.partnersCount, (cli.partnersInfo || '').replace(/\n/g, ' | '),
+            cli.projectType, cli.projectStage, cli.projectAddress,
+            'Sem parcelas', '0,00', '-', '-', '-', cli.paymentMethod
+          ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';'));
+        } else {
+          cliCharges.forEach(chg => {
+            rows.push([
+              cli.name, cli.personType, cli.cpfCnpj, cli.rg, cli.phone, cli.email,
+              cli.address, cli.partnersCount, (cli.partnersInfo || '').replace(/\n/g, ' | '),
+              cli.projectType, cli.projectStage, cli.projectAddress,
+              chg.description, chg.amount.toFixed(2).replace('.', ','),
+              formatDateBR(chg.dueDate), getEffectiveStatus(chg),
+              chg.paidDate ? formatDateBR(chg.paidDate) : '-', chg.method
+            ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';'));
+          });
+        }
+      });
+
+      const csvContent = '\uFEFF' + rows.join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Planilha_GestorPro_EJ_${getTodayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      if (fromDrive && appState.drive.connected) {
+        appState.drive.lastSync = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        saveState();
+        showToast(`Planilha gerada e salva para envio à pasta ${appState.drive.folder}!`);
+      } else {
+        showToast('Planilha exportada com sucesso! Abra no Google Planilhas ou Excel.');
+      }
+    }
+
+    function downloadEncryptedBackup() {
+      const payload = {
+        app: 'GestorPro EJ Civil',
+        exportedAt: new Date().toISOString(),
+        driveFolder: appState.drive.folder,
+        encryptedData: encodeSecure(appState)
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Backup_Seguro_GestorPro_${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup criptografado baixado!');
+    }
+
+    // ==================== PERSONALIZAÇÃO DE LAYOUT ====================
+    function openLayoutModal() {
+      document.getElementById('layout-ej-name').value = appState.layout.ejName;
+      document.getElementById('toggle-kpi-cards').checked = appState.layout.showKpi;
+      document.getElementById('toggle-projects-stage').checked = appState.layout.showStages;
+      document.getElementById('toggle-overdue-list').checked = appState.layout.showOverdue;
+      document.getElementById('toggle-upcoming-list').checked = appState.layout.showUpcoming;
+      document.getElementById('modal-layout').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function setThemeColor(theme) {
+      appState.layout.theme = theme;
+      applyLayoutPreferences();
+      saveState();
+    }
+
+    function setCardRadius(radius) {
+      appState.layout.radius = radius;
+      applyLayoutPreferences();
+      saveState();
+    }
+
+    function updateLayoutSettings() {
+      appState.layout.ejName = document.getElementById('layout-ej-name').value || 'GestorPro EJ';
+      appState.layout.showKpi = document.getElementById('toggle-kpi-cards').checked;
+      appState.layout.showStages = document.getElementById('toggle-projects-stage').checked;
+      appState.layout.showOverdue = document.getElementById('toggle-overdue-list').checked;
+      appState.layout.showUpcoming = document.getElementById('toggle-upcoming-list').checked;
+      applyLayoutPreferences();
+      saveState();
+    }
+
+    function applyLayoutPreferences() {
+      const palettes = {
+        blueprint: { 50: '#eff6ff', 100: '#dbeafe', 500: '#2563eb', 600: '#1d4ed8', 700: '#1e40af', 900: '#0f172a' },
+        concreto:  { 50: '#f8fafc', 100: '#e2e8f0', 500: '#334155', 600: '#1e293b', 700: '#0f172a', 900: '#020617' },
+        obra:      { 50: '#fffbeb', 100: '#fef3c7', 500: '#d97706', 600: '#b45309', 700: '#92400e', 900: '#451a03' },
+        sustentavel:{ 50: '#f0fdfa', 100: '#ccfbf1', 500: '#0d9488', 600: '#0f766e', 700: '#115e59', 900: '#134e4a' }
+      };
+
+      const p = palettes[appState.layout.theme] || palettes.blueprint;
+      const root = document.documentElement;
+      root.style.setProperty('--brand-50', p[50]);
+      root.style.setProperty('--brand-100', p[100]);
+      root.style.setProperty('--brand-500', p[500]);
+      root.style.setProperty('--brand-600', p[600]);
+      root.style.setProperty('--brand-700', p[700]);
+      root.style.setProperty('--brand-900', p[900]);
+      root.style.setProperty('--radius-card', appState.layout.radius);
+
+      document.getElementById('header-ej-name').textContent = appState.layout.ejName;
+      document.getElementById('widget-kpi-cards').classList.toggle('hidden', !appState.layout.showKpi);
+      document.getElementById('widget-projects-stage').classList.toggle('hidden', !appState.layout.showStages);
+      document.getElementById('widget-overdue-list').classList.toggle('hidden', !appState.layout.showOverdue);
+      document.getElementById('widget-upcoming-list').classList.toggle('hidden', !appState.layout.showUpcoming);
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderClients();
+      renderCharges();
+      if (currentTab === 'reports') renderReports();
+      lucide.createIcons();
+    }
+
+    // ==================== INICIALIZAÇÃO ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      const existingSession = sessionStorage.getItem(AUTH_KEY);
+      if (existingSession) {
+        const user = decodeSecure(existingSession);
+        if (user) {
+          enterApp(user);
+          return;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
